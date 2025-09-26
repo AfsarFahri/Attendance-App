@@ -1,12 +1,7 @@
 import 'package:flutter/material.dart';
 import 'attendance_screen.dart';
 import 'attendance_history_screen.dart';
-import 'attendance_summart_screen.dart';
 import '../widgets/daily_summary_widget.dart';
-import '../services/firebase_service.dart';
-import 'package:flutter/material.dart';
-import 'attendance_screen.dart';
-import 'attendance_history_screen.dart';
 import '../services/firebase_service.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -90,7 +85,7 @@ class _HomeScreenState extends State<HomeScreen> {
         });
 
         if (connectionResult) {
-          _showSnackBar('Connection restored!', Colors.green);
+          _showSnackBar('Connection restored!', Colors.blue);
         }
       }
     }
@@ -225,13 +220,18 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Face Attendance System'),
-        backgroundColor: Colors.blue,
-        foregroundColor: Colors.white,
-        elevation: 2,
+        title: const Text(
+          'Face Attendance System',
+          style: TextStyle(
+            color: Colors.white,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        backgroundColor: Colors.blue[800],
+        elevation: 0,
         actions: [
           IconButton(
-            icon: const Icon(Icons.refresh),
+            icon: const Icon(Icons.refresh, color: Colors.white),
             onPressed: _isReconnecting ? null : _attemptReconnection,
             tooltip: 'Retry Connection',
           ),
@@ -242,275 +242,165 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildLoadingScreen() {
-    return const Center(
+    return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          CircularProgressIndicator(),
-          SizedBox(height: 16),
-          Text('Initializing services...', style: TextStyle(fontSize: 16)),
+          const CircularProgressIndicator(),
+          const SizedBox(height: 16),
+          Text(
+            'Initializing services...',
+            style: TextStyle(fontSize: 16, color: Colors.grey[700]),
+          ),
         ],
       ),
     );
   }
 
   Widget _buildMainContent() {
-    return Padding(
-      padding: const EdgeInsets.all(20.0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          // Welcome Card
-          Card(
-            elevation: 4,
-            child: Padding(
-              padding: const EdgeInsets.all(20.0),
-              child: Column(
-                children: [
-                  Icon(Icons.face, size: 64, color: Colors.blue),
-                  const SizedBox(height: 16),
-                  const Text(
-                    'Welcome to Face Attendance',
-                    style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 8),
-                  const Text(
-                    'Use facial recognition for quick and secure attendance tracking',
-                    style: TextStyle(fontSize: 16, color: Colors.grey),
-                    textAlign: TextAlign.center,
-                  ),
-                ],
-              ),
-            ),
-          ),
+    return SingleChildScrollView(
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // Daily Summary Card
+            const DailySummaryWidget(),
+            const SizedBox(height: 20),
 
-          ElevatedButton.icon(
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => const AttendanceHistoryScreen(),
-                ),
-              );
-            },
-            icon: const Icon(Icons.history),
-            label: const Text('View History', style: TextStyle(fontSize: 18)),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.blue,
-              foregroundColor: Colors.white,
-              padding: const EdgeInsets.symmetric(vertical: 16),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8),
-              ),
-            ),
-          ),
-
-          const SizedBox(height: 24),
-
-          // Action Buttons
-          ElevatedButton.icon(
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) =>
-                      const AttendanceScreen(mode: AttendanceMode.checkIn),
-                ),
-              );
-            },
-            icon: const Icon(Icons.login),
-            label: const Text('Check In', style: TextStyle(fontSize: 18)),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.green,
-              foregroundColor: Colors.white,
-              padding: const EdgeInsets.symmetric(vertical: 16),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8),
-              ),
-            ),
-          ),
-
-          const SizedBox(height: 16),
-
-          ElevatedButton.icon(
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) =>
-                      const AttendanceScreen(mode: AttendanceMode.checkOut),
-                ),
-              );
-            },
-            icon: const Icon(Icons.logout),
-            label: const Text('Check Out', style: TextStyle(fontSize: 18)),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.red,
-              foregroundColor: Colors.white,
-              padding: const EdgeInsets.symmetric(vertical: 16),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8),
-              ),
-            ),
-          ),
-
-          const SizedBox(height: 24),
-
-          // Enhanced Status Card
-          Card(
-            elevation: 2,
-            child: Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      const Text(
-                        'System Status',
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
+            // Action Buttons
+            Row(
+              children: [
+                Expanded(
+                  child: _buildActionButton(
+                    title: 'Check In',
+                    icon: Icons.login,
+                    color: Color(0xFF007BFF),
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const AttendanceScreen(mode: AttendanceMode.checkIn),
                         ),
-                      ),
-                      IconButton(
-                        icon: const Icon(Icons.info_outline),
-                        onPressed: _showSyncStatusDialog,
-                        tooltip: 'Show detailed status',
-                      ),
-                    ],
+                      );
+                    },
                   ),
-                  const SizedBox(height: 12),
-
-                  // Firebase Status with reconnect button
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Row(
-                        children: [
-                          Text('🔥 Firebase'),
-                          if (_isReconnecting) const SizedBox(width: 8),
-                          if (_isReconnecting)
-                            const SizedBox(
-                              width: 12,
-                              height: 12,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            ),
-                        ],
-                      ),
-                      Row(
-                        children: [
-                          Text(
-                            _firebaseStatus,
-                            style: TextStyle(
-                              color: _firebaseStatusColor,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          if (!FirebaseService.isInitialized &&
-                              !_isReconnecting)
-                            IconButton(
-                              icon: const Icon(Icons.refresh, size: 16),
-                              onPressed: _attemptReconnection,
-                              padding: EdgeInsets.zero,
-                              constraints: const BoxConstraints(),
-                              tooltip: 'Retry connection',
-                            ),
-                        ],
-                      ),
-                    ],
+                ),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: _buildActionButton(
+                    title: 'Check Out',
+                    icon: Icons.logout,
+                    color: Color(0xFF007BFF),
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const AttendanceScreen(mode: AttendanceMode.checkOut),
+                        ),
+                      );
+                    },
                   ),
-
-                  _buildStatusItem('📱 Camera', 'Ready', Colors.green),
-                  _buildStatusItem('🤖 ML Kit', 'Ready', Colors.green),
-
-                  // Show local records count if any
-                  if (_syncStatus['localRecordsCount'] != null &&
-                      _syncStatus['localRecordsCount'] > 0)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 8.0),
-                      child: Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          color: Colors.orange.withOpacity(0.1),
-                          borderRadius: BorderRadius.circular(4),
-                          border: Border.all(
-                            color: Colors.orange.withOpacity(0.3),
-                          ),
-                        ),
-                        child: Row(
-                          children: [
-                            const Icon(
-                              Icons.storage,
-                              size: 16,
-                              color: Colors.orange,
-                            ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: Text(
-                                '${_syncStatus['localRecordsCount']} records stored locally',
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  color: Colors.orange,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                ],
-              ),
+                ),
+              ],
             ),
-          ),
-        ],
+            const SizedBox(height: 20),
+
+            // Navigation Cards
+            _buildNavigationCard(
+              title: 'View History',
+              subtitle: 'Check your past attendance records',
+              icon: Icons.history,
+              color: Colors.blue[600]!,
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => const AttendanceHistoryScreen(),
+                  ),
+                );
+              },
+            ),
+            const SizedBox(height: 20),
+
+            // System Status Card
+            _buildStatusCard(),
+          ],
+        ),
       ),
     );
   }
 
-  Widget _buildNavigationCard(
-    String title,
-    IconData icon,
-    Color color,
-    VoidCallback onTap,
-  ) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Card(
-        elevation: 4,
+  Widget _buildActionButton({
+    required String title,
+    required IconData icon,
+    required Color color,
+    required VoidCallback onTap,
+  }) {
+    return ElevatedButton.icon(
+      onPressed: onTap,
+      icon: Icon(icon, size: 24, color: Colors.white),
+      label: Text(
+        title,
+        style: const TextStyle(fontSize: 16, color: Colors.white, fontWeight: FontWeight.bold),
+      ),
+      style: ElevatedButton.styleFrom(
+        backgroundColor: color,
+        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        child: Container(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12),
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [color.withOpacity(0.1), color.withOpacity(0.05)],
-            ),
-          ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
+        elevation: 5,
+        shadowColor: color.withOpacity(0.5),
+      ),
+    );
+  }
+
+  Widget _buildNavigationCard({
+    required String title,
+    required String subtitle,
+    required IconData icon,
+    required Color color,
+    required VoidCallback onTap,
+  }) {
+    return Card(
+      elevation: 4,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16),
+        child: Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: Row(
             children: [
               Container(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: color.withOpacity(0.2),
-                  shape: BoxShape.circle,
+                  color: color.withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(12),
                 ),
                 child: Icon(icon, size: 32, color: color),
               ),
-              const SizedBox(height: 12),
-              Text(
-                title,
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                  color: color,
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                        color: color,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      subtitle,
+                      style: TextStyle(fontSize: 14, color: Colors.grey[600]),
+                    ),
+                  ],
                 ),
-                textAlign: TextAlign.center,
               ),
+              Icon(Icons.arrow_forward_ios, size: 16, color: Colors.grey[400]),
             ],
           ),
         ),
@@ -518,18 +408,98 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildStatusItem(String label, String status, Color color) {
+  Widget _buildStatusCard() {
+    return Card(
+      elevation: 2,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Text(
+                  'System Status',
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                IconButton(
+                  icon: const Icon(Icons.info_outline, size: 20),
+                  onPressed: _showSyncStatusDialog,
+                  tooltip: 'Show detailed status',
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            _buildStatusItem('Firebase Connection', _firebaseStatus, _firebaseStatusColor, _isReconnecting),
+            _buildStatusItem('Camera', 'Ready', Colors.green, false),
+            _buildStatusItem('ML Kit', 'Ready', Colors.green, false),
+            if (_syncStatus['localRecordsCount'] != null && _syncStatus['localRecordsCount'] > 0)
+              _buildLocalRecordsBanner(),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildStatusItem(String label, String status, Color color, bool showLoading) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4.0),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label),
+          Text(
+            label,
+            style: TextStyle(color: Colors.grey[700]),
+          ),
+          const Spacer(),
+          if (showLoading)
+            SizedBox(
+              width: 16,
+              height: 16,
+              child: CircularProgressIndicator(strokeWidth: 2, valueColor: AlwaysStoppedAnimation<Color>(color)),
+            ),
+          if (showLoading) const SizedBox(width: 8),
           Text(
             status,
             style: TextStyle(color: color, fontWeight: FontWeight.bold),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildLocalRecordsBanner() {
+    return Padding(
+      padding: const EdgeInsets.only(top: 12.0),
+      child: Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: Colors.orange.withOpacity(0.1),
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(
+            color: Colors.orange,
+            width: 1,
+          ),
+        ),
+        child: Row(
+          children: [
+            const Icon(Icons.warning, color: Colors.orange, size: 20),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                '${_syncStatus['localRecordsCount']} records stored locally. They will sync automatically when the connection is restored.',
+                style: const TextStyle(
+                  fontSize: 13,
+                  color: Colors.orange,
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
